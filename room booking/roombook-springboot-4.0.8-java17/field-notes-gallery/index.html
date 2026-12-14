@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIELD NOTES — A Visual Anthology & Travel Journal</title>
+  <meta name="description" content="A curated editorial travel and architectural photography journal exploring form, solitude, and the urban fabric.">
+
+  <!-- Google Fonts for Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Lightweight CSS-only grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Accessibility Skip Link -->
+  <a href="#gallery-grid" class="skip-link">Skip to photography gallery</a>
+
+  <!-- Journal Header & Classification Bar -->
+  <header class="journal-header" role="banner">
+    <div class="classification-strip">
+      <div class="strip-item strip-left">
+        <span class="mono-badge">ISSUE NO. 04</span>
+        <span class="strip-sep">/</span>
+        <span class="strip-text">AUTUMN ARCHIVE</span>
+      </div>
+      <div class="strip-item strip-center">
+        <span class="stamp-icon" aria-hidden="true">✦</span>
+        <span class="strip-text">SOLITARY EXPEDITIONS // SERIES 2026</span>
+      </div>
+      <div class="strip-item strip-right">
+        <span class="strip-text">DISPATCH TIME:</span>
+        <time id="live-time" class="mono-badge">08:30 UTC</time>
+      </div>
+    </div>
+
+    <!-- Editorial Masthead -->
+    <div class="masthead-container">
+      <div class="masthead-meta-left">
+        <p class="tagline-kicker">ARCHIVAL MONOGRAPH</p>
+        <p class="meta-desc">Quarterly folio documenting architectural monoliths, primordial horizons, and ephemeral street transitions.</p>
+        <div class="editorial-seal" aria-hidden="true">
+          <div class="seal-inner">
+            <span class="seal-text">FIELD</span>
+            <span class="seal-star">★</span>
+            <span class="seal-text">NOTES</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="masthead-title-wrap">
+        <h1 class="journal-title">
+          <span class="title-main">FIELD NOTES</span>
+          <span class="title-sub">Visual Anthology &middot; Volume IV</span>
+        </h1>
+        <p class="journal-credo">
+          <em>&ldquo;Every photograph is a solitary note pinned against the passage of light and memory.&rdquo;</em>
+        </p>
+      </div>
+
+      <div class="masthead-meta-right">
+        <div class="curator-card">
+          <span class="curator-label">CHIEF CURATOR</span>
+          <span class="curator-name">Elena Rostova</span>
+          <span class="curator-place">Kyoto &mdash; London &mdash; Seville</span>
+          <div class="exhibition-tag">12 SELECTED PLATES</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content & Gallery Area -->
+  <main id="main-content" class="main-content" role="main">
+    
+    <!-- Editorial Controls & Category Navigation Bar -->
+    <section class="controls-section" aria-label="Gallery filters and display options">
+      <div class="controls-wrapper">
+        <div class="filter-heading-group">
+          <span class="filter-kicker">INDEX CLASSIFICATION</span>
+          <h2 class="filter-title">Filter by Discipline</h2>
+        </div>
+
+        <!-- Working Category Filters -->
+        <nav class="filter-nav" role="tablist" aria-label="Filter plates by category">
+          <button 
+            type="button" 
+            class="filter-btn active" 
+            role="tab" 
+            aria-selected="true" 
+            aria-controls="gallery-grid" 
+            data-category="all"
+            id="tab-all">
+            <span class="filter-name">All Plates</span>
+            <span class="filter-count" id="count-all">12</span>
+          </button>
+          
+          <button 
+            type="button" 
+            class="filter-btn" 
+            role="tab" 
+            aria-selected="false" 
+            aria-controls="gallery-grid" 
+            data-category="architecture"
+            id="tab-architecture">
+            <span class="filter-name">Architecture</span>
+            <span class="filter-count" id="count-architecture">4</span>
+          </button>
+          
+          <button 
+            type="button" 
+            class="filter-btn" 
+            role="tab" 
+            aria-selected="false" 
+            aria-controls="gallery-grid" 
+            data-category="nature"
+            id="tab-nature">
+            <span class="filter-name">Nature</span>
+            <span class="filter-count" id="count-nature">4</span>
+          </button>
+          
+          <button 
+            type="button" 
+            class="filter-btn" 
+            role="tab" 
+            aria-selected="false" 
+            aria-controls="gallery-grid" 
+            data-category="street"
+            id="tab-street">
+            <span class="filter-name">Street</span>
+            <span class="filter-count" id="count-street">4</span>
+          </button>
+        </nav>
+
+        <!-- Live Status Display for Screen Readers & Visual Feedback -->
+        <div class="status-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="gallery-status-text" class="status-text">Displaying 12 of 12 catalogued plates</span>
+          <span id="gallery-sr-status" class="sr-only" aria-live="polite">Showing all 12 plates</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Intentional Masonry Style Editorial Gallery Grid -->
+    <section class="gallery-container" aria-label="Photography plates collection">
+      <div class="gallery-grid" id="gallery-grid" role="region" aria-label="Image gallery">
+        <!-- Rendered dynamically via script.js for clean state, modularity & lightbox tracking -->
+      </div>
+    </section>
+
+    <!-- Curatorial Essay Insert (Editorial Magazine Feature) -->
+    <article class="editorial-manifesto" aria-label="Curatorial note on light and form">
+      <div class="manifesto-inner">
+        <div class="manifesto-column-left">
+          <span class="stamp-accent">EXCERPT NO. 84</span>
+          <h3 class="manifesto-title">The Geometry of Silence</h3>
+          <p class="manifesto-lede">
+            In our fourth volume, the lens is drawn not to bustling spectacles, but toward moments where structures, tides, and passing silhouettes align into quiet architectural permanence.
+          </p>
+        </div>
+        <div class="manifesto-column-right">
+          <p class="manifesto-body">
+            From the raw, bush-hammered concrete surfaces of London&rsquo;s brutalist enclaves to the obsidian sands of Southern Iceland, each plate in this catalog represents an expedition into patient observation. We invite you to examine each plate individually, inspecting the interplay between technical precision and raw atmosphere.
+          </p>
+          <div class="manifesto-signoff">
+            <span class="signoff-signature">&mdash; E. Rostova &amp; The Field Notes Collective</span>
+            <span class="signoff-location">Folio Printed on Unbleached Archival Stock</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Editorial Colophon / Footer -->
+  <footer class="journal-footer" role="contentinfo">
+    <div class="footer-wrapper">
+      <div class="footer-col brand-col">
+        <span class="footer-logo">FIELD NOTES</span>
+        <p class="footer-desc">An independent quarterly journal of architectural solitude, landscape studies, and street photography.</p>
+        <p class="footer-subtext">&copy; 2026 Field Notes Archive. Built with semantic HTML, modern CSS, and vanilla JavaScript.</p>
+      </div>
+
+      <div class="footer-col stats-col">
+        <h4 class="footer-heading">ARCHIVE METRICS</h4>
+        <ul class="stats-list">
+          <li><span class="stat-name">Format:</span> <span class="stat-val">35mm &middot; Medium Format Digital</span></li>
+          <li><span class="stat-name">Color Space:</span> <span class="stat-val">sRGB Neutral Archival</span></li>
+          <li><span class="stat-name">Curated Disciplines:</span> <span class="stat-val">Architecture, Nature, Street</span></li>
+          <li><span class="stat-name">Keyboard Controls:</span> <span class="stat-val">&larr; / &rarr; / Esc</span></li>
+        </ul>
+      </div>
+
+      <div class="footer-col tech-col">
+        <h4 class="footer-heading">INTERNSHIP ASSIGNMENT SPEC</h4>
+        <p class="tech-spec">Engineered without external frameworks or dependencies. Responsive CSS Grid masonry, accessible WCAG-compliant lightbox dialog, keyboard focus trapping, and filter state management.</p>
+        <div class="back-to-top-wrap">
+          <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Return to top of page">
+            <span>&uarr; Back to Top</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       ACCESSIBLE EDITORIAL LIGHTBOX MODAL DIALOG
+       Meets WCAG 2.1 AA dialog patterns: role="dialog", aria-modal="true",
+       keyboard trap, focus restoration, backdrop dismiss, Esc dismiss,
+       and next/previous cycling through currently active filtered items.
+       ========================================================================= -->
+  <div 
+    id="editorial-lightbox" 
+    class="lightbox-overlay" 
+    role="dialog" 
+    aria-modal="true" 
+    aria-hidden="true" 
+    aria-labelledby="lightbox-plate-title" 
+    aria-describedby="lightbox-plate-note">
+    
+    <!-- Invisible Backdrop element for clean click interception -->
+    <div class="lightbox-backdrop" id="lightbox-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Lightbox Modal Window -->
+    <div class="lightbox-modal" id="lightbox-modal" role="document">
+      
+      <!-- Top Action Bar with Index, Category, and Close Button -->
+      <div class="lightbox-topbar">
+        <div class="lightbox-index-badge">
+          <span class="plate-indicator-label">CATALOG RECORD:</span>
+          <span class="plate-index" id="lightbox-plate-index">PLATE 01 OF 12</span>
+          <span class="plate-sep" aria-hidden="true">&bull;</span>
+          <span class="plate-category-pill" id="lightbox-plate-category">ARCHITECTURE</span>
+        </div>
+
+        <div class="lightbox-top-actions">
+          <span class="esc-hint" aria-hidden="true">[ESC KEY]</span>
+          <button 
+            type="button" 
+            class="lightbox-btn lightbox-close-btn" 
+            id="lightbox-close-btn" 
+            aria-label="Close photography viewer (Press Escape)">
+            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span class="btn-label">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lightbox Center Viewing Stage -->
+      <div class="lightbox-stage">
+        
+        <!-- Previous Navigation Button -->
+        <button 
+          type="button" 
+          class="lightbox-nav-btn prev-btn" 
+          id="lightbox-prev-btn" 
+          aria-label="View previous plate (Left arrow key)">
+          <svg class="nav-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span class="nav-hint" aria-hidden="true">&larr;</span>
+        </button>
+
+        <!-- Framed Image Container with subtle matting & loading skeleton -->
+        <div class="lightbox-figure-container">
+          <div class="image-frame-mat" id="lightbox-frame">
+            <img 
+              id="lightbox-image" 
+              class="lightbox-img" 
+              src="" 
+              alt="" 
+              tabindex="0"
+              aria-label="Expanded plate view">
+            <div class="lightbox-loading-spinner" id="lightbox-spinner" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Next Navigation Button -->
+        <button 
+          type="button" 
+          class="lightbox-nav-btn next-btn" 
+          id="lightbox-next-btn" 
+          aria-label="View next plate (Right arrow key)">
+          <span class="nav-hint" aria-hidden="true">&rarr;</span>
+          <svg class="nav-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Editorial Curatorial Metadata Panel -->
+      <div class="lightbox-infobar">
+        <div class="infobar-main">
+          <h2 class="lightbox-title" id="lightbox-plate-title">Plate Title</h2>
+          <p class="lightbox-note" id="lightbox-plate-note">Curatorial field note and observation details regarding this plate.</p>
+        </div>
+
+        <div class="infobar-specs">
+          <div class="spec-row">
+            <span class="spec-label">LOCATION:</span>
+            <span class="spec-value" id="lightbox-plate-location">Barbican, London</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">COORDINATES:</span>
+            <span class="spec-value mono" id="lightbox-plate-coords">51.5200° N, 0.0935° W</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">EQUIPMENT:</span>
+            <span class="spec-value" id="lightbox-plate-camera">Leica M10 &middot; 28mm</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">CAPTURE TIME:</span>
+            <span class="spec-value" id="lightbox-plate-date">Autumn 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Keyboard Navigation Helper Strip -->
+      <div class="lightbox-keyboard-hints" aria-hidden="true">
+        <span><kbd>&larr;</kbd> Previous Plate</span>
+        <span><kbd>&rarr;</kbd> Next Plate</span>
+        <span><kbd>Esc</kbd> Dismiss Lightbox</span>
+        <span><kbd>Tab</kbd> Focus Controls</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vanilla JavaScript Application Script -->
+  <script src="script.js"></script>
+</body>
+</html>

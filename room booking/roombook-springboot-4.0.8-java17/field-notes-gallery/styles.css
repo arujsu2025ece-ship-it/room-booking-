@@ -1,0 +1,1389 @@
+/* ==========================================================================
+   FIELD NOTES — Contemporary Travel & Photography Journal
+   Pure Vanilla CSS Architecture
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CSS Custom Properties / Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Warm Archival Paper Palette */
+  --color-paper-base: #F7F4EE;         /* Warm unbleached archival paper */
+  --color-paper-surface: #FFFDF9;      /* Crisp vellum card surface */
+  --color-paper-sunken: #EDE7DC;       /* Slightly sunken archival plate well */
+  --color-paper-border: #E3DCD1;       /* Delicate deckle edge line */
+  --color-paper-border-dark: #CFC5B6;  /* Emphasized divider line */
+
+  /* Deep Ink & Typography */
+  --color-ink-primary: #191715;        /* Dense sumi carbon ink */
+  --color-ink-secondary: #4A463F;      /* Muted charcoal graphite */
+  --color-ink-muted: #7E786E;          /* Aged pencil / stone note */
+  --color-ink-faint: #ACA497;          /* Metadata / faint border */
+
+  /* Restrained Editorial Accents */
+  --color-accent-terracotta: #C24D2C;  /* Archival wax seal & stamp ink */
+  --color-accent-terracotta-soft: rgba(194, 77, 44, 0.10);
+  --color-accent-forest: #2A4837;      /* Botanical alpine pine */
+  --color-accent-ochre: #BF8738;       /* Aged brass / lichen */
+
+  /* Darkroom Viewing Table (Lightbox) */
+  --color-darkroom-bg: rgba(18, 16, 15, 0.95);
+  --color-darkroom-surface: #24211E;
+  --color-darkroom-border: #3A3530;
+  --color-darkroom-ink: #EDE8E1;
+  --color-darkroom-muted: #A8A196;
+
+  /* Typography Scales */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Space Mono', 'SF Mono', Consolas, Menlo, monospace;
+
+  /* Elevation & Shadows */
+  --shadow-subtle: 0 2px 6px -1px rgba(25, 23, 21, 0.05), 0 1px 3px rgba(25, 23, 21, 0.03);
+  --shadow-plate: 0 10px 24px -4px rgba(25, 23, 21, 0.08), 0 3px 8px -2px rgba(25, 23, 21, 0.04);
+  --shadow-plate-hover: 0 20px 40px -8px rgba(25, 23, 21, 0.16), 0 6px 14px -3px rgba(25, 23, 21, 0.08);
+  --shadow-modal: 0 25px 60px -10px rgba(0, 0, 0, 0.55), 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+
+  /* Layout Spacing */
+  --max-width: 1440px;
+  --content-padding: clamp(1rem, 4vw, 3.5rem);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  /* Transitions */
+  --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset & Base Setup
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-paper-base);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lock body scroll when modal is active */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid var(--color-accent-terracotta);
+  outline-offset: 3px;
+}
+
+/* Accessible Skip Link */
+.skip-link {
+  position: absolute;
+  top: -999px;
+  left: 1rem;
+  background: var(--color-ink-primary);
+  color: var(--color-paper-base);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-decoration: none;
+  z-index: 9999;
+  border-radius: var(--radius-sm);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Screen reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Subtle CSS-Only Archival Grain Overlay
+   Ultra-lightweight inline SVG turbulence noise: 0 network payload.
+   -------------------------------------------------------------------------- */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* --------------------------------------------------------------------------
+   4. Header & Editorial Masthead
+   -------------------------------------------------------------------------- */
+.journal-header {
+  border-bottom: 1px solid var(--color-paper-border-dark);
+  background-color: var(--color-paper-base);
+}
+
+/* Top Classification Strip */
+.classification-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem var(--content-padding);
+  border-bottom: 1px solid var(--color-paper-border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.strip-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mono-badge {
+  background: var(--color-paper-sunken);
+  color: var(--color-ink-secondary);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  border: 1px solid var(--color-paper-border);
+}
+
+.stamp-icon {
+  color: var(--color-accent-terracotta);
+  font-size: 0.85rem;
+}
+
+.strip-sep {
+  color: var(--color-ink-faint);
+}
+
+/* Editorial Masthead */
+.masthead-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) var(--content-padding);
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+/* Left Metadata Column */
+.masthead-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tagline-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent-terracotta);
+  font-weight: 700;
+}
+
+.meta-desc {
+  font-size: 0.88rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.5;
+}
+
+/* Archival Stamp Seal */
+.editorial-seal {
+  width: 72px;
+  height: 72px;
+  border: 1.5px dashed var(--color-accent-terracotta);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+  padding: 4px;
+  transform: rotate(-8deg);
+  transition: transform var(--transition-smooth);
+}
+
+.editorial-seal:hover {
+  transform: rotate(0deg) scale(1.05);
+}
+
+.seal-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent-terracotta);
+  background-color: var(--color-accent-terracotta-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--color-accent-terracotta);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.seal-star {
+  font-size: 0.65rem;
+  line-height: 1;
+  margin: 2px 0;
+}
+
+/* Center Title Group */
+.masthead-title-wrap {
+  text-align: center;
+}
+
+.journal-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.title-main {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--color-ink-primary);
+  text-transform: uppercase;
+  position: relative;
+}
+
+.title-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-top: 0.5rem;
+}
+
+.journal-credo {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  color: var(--color-ink-secondary);
+  margin-top: 1.4rem;
+  font-weight: 400;
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Right Curator Box */
+.masthead-meta-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.curator-card {
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 240px;
+  width: 100%;
+}
+
+.curator-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--color-ink-faint);
+  text-transform: uppercase;
+}
+
+.curator-name {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.curator-place {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  margin-bottom: 0.4rem;
+}
+
+.exhibition-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  background: var(--color-paper-sunken);
+  color: var(--color-accent-forest);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--color-paper-border);
+}
+
+/* --------------------------------------------------------------------------
+   5. Interactive Category Filters & Control Bar
+   -------------------------------------------------------------------------- */
+.controls-section {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247, 244, 238, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-paper-border-dark);
+  padding: 1rem var(--content-padding);
+  box-shadow: 0 4px 16px -4px rgba(25, 23, 21, 0.04);
+}
+
+.controls-wrapper {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-heading-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--color-accent-terracotta);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.filter-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+/* Category Filter Buttons (Tabs) */
+.filter-nav {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: all var(--transition-fast);
+  position: relative;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.filter-btn:hover {
+  background: #FFFFFF;
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+  transform: translateY(-1px);
+}
+
+.filter-btn.active {
+  background: var(--color-ink-primary);
+  border-color: var(--color-ink-primary);
+  color: var(--color-paper-surface);
+  box-shadow: 0 4px 12px -2px rgba(25, 23, 21, 0.2);
+}
+
+.filter-count {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--color-paper-sunken);
+  color: var(--color-ink-secondary);
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.filter-btn.active .filter-count {
+  background: var(--color-accent-terracotta);
+  color: #FFFFFF;
+}
+
+/* Status Indicator */
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-ink-muted);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-accent-forest);
+  box-shadow: 0 0 0 3px rgba(42, 72, 55, 0.15);
+  animation: pulse-dot 2.5s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Intentional Masonry-Style Editorial Gallery Grid
+   Varied aspect ratios, spans, and typographic inserts like a fine magazine.
+   -------------------------------------------------------------------------- */
+.gallery-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 4.5rem) var(--content-padding);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2rem 1.75rem;
+  align-items: start;
+}
+
+/* Gallery Plate Card */
+.gallery-card {
+  position: relative;
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-plate);
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--transition-smooth), 
+              box-shadow var(--transition-smooth), 
+              border-color var(--transition-fast), 
+              opacity var(--transition-smooth);
+}
+
+.gallery-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-plate-hover);
+  border-color: var(--color-ink-faint);
+}
+
+.gallery-card:focus-visible {
+  outline: 2px solid var(--color-accent-terracotta);
+  outline-offset: 4px;
+}
+
+/* Masonry Span Variations */
+/* 1. Tall / Portrait feature */
+.gallery-card.aspect-tall {
+  grid-column: span 4;
+}
+
+/* 2. Wide / Landscape centerpiece */
+.gallery-card.aspect-wide {
+  grid-column: span 8;
+}
+
+/* 3. Standard Landscape */
+.gallery-card.aspect-landscape {
+  grid-column: span 6;
+}
+
+/* 4. Square architectural study */
+.gallery-card.aspect-square {
+  grid-column: span 4;
+}
+
+/* 5. Classic portrait */
+.gallery-card.aspect-portrait {
+  grid-column: span 4;
+}
+
+/* Card Header Plate Information */
+.card-plate-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-ink-muted);
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-paper-sunken);
+  margin-bottom: 0.65rem;
+}
+
+.card-plate-no {
+  font-weight: 700;
+  color: var(--color-ink-primary);
+  letter-spacing: 0.05em;
+}
+
+.card-category-badge {
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-sunken);
+  color: var(--color-ink-secondary);
+}
+
+/* Image Wrap & Aspect Ratios */
+.card-media-wrapper {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-paper-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.gallery-card.aspect-tall .card-media-wrapper {
+  aspect-ratio: 3 / 4;
+}
+
+.gallery-card.aspect-wide .card-media-wrapper {
+  aspect-ratio: 16 / 9;
+}
+
+.gallery-card.aspect-landscape .card-media-wrapper {
+  aspect-ratio: 3 / 2;
+}
+
+.gallery-card.aspect-square .card-media-wrapper {
+  aspect-ratio: 1 / 1;
+}
+
+.gallery-card.aspect-portrait .card-media-wrapper {
+  aspect-ratio: 4 / 5;
+}
+
+/* Image styling & zoom effect */
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-slow), filter var(--transition-smooth);
+}
+
+.gallery-card:hover .card-image {
+  transform: scale(1.04);
+}
+
+/* Hover Overlay with Editorial Prompt */
+.card-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(25, 23, 21, 0.72) 0%, rgba(25, 23, 21, 0.1) 60%, transparent 100%);
+  opacity: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.25rem;
+  transition: opacity var(--transition-smooth);
+}
+
+.gallery-card:hover .card-hover-overlay {
+  opacity: 1;
+}
+
+.overlay-inspect-btn {
+  background: var(--color-paper-surface);
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.overlay-coords {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.05em;
+}
+
+/* Card Editorial Caption Details */
+.card-details {
+  padding-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  line-height: 1.25;
+  transition: color var(--transition-fast);
+}
+
+.gallery-card:hover .card-title {
+  color: var(--color-accent-terracotta);
+}
+
+.card-location {
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.card-location-icon {
+  color: var(--color-accent-terracotta);
+}
+
+.card-camera-strip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-ink-faint);
+  margin-top: 0.35rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--color-paper-sunken);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Filter Card Hidden State */
+.gallery-card.is-hidden {
+  display: none !important;
+}
+
+.gallery-card.fade-out {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* --------------------------------------------------------------------------
+   7. Curatorial Essay Insert (Magazine Spread Element)
+   -------------------------------------------------------------------------- */
+.editorial-manifesto {
+  max-width: var(--max-width);
+  margin: 2rem auto clamp(3rem, 6vw, 6rem);
+  padding: 0 var(--content-padding);
+}
+
+.manifesto-inner {
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border-dark);
+  border-left: 5px solid var(--color-accent-terracotta);
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 3rem;
+  box-shadow: var(--shadow-subtle);
+}
+
+.stamp-accent {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--color-accent-terracotta);
+  font-weight: 700;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+.manifesto-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink-primary);
+  margin-bottom: 1.25rem;
+}
+
+.manifesto-lede {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--color-ink-secondary);
+  line-height: 1.6;
+}
+
+.manifesto-body {
+  font-size: 0.96rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.manifesto-signoff {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-paper-sunken);
+}
+
+.signoff-signature {
+  font-weight: 700;
+  color: var(--color-ink-primary);
+}
+
+/* --------------------------------------------------------------------------
+   8. Footer / Colophon
+   -------------------------------------------------------------------------- */
+.journal-footer {
+  border-top: 2px solid var(--color-ink-primary);
+  background-color: var(--color-paper-sunken);
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--content-padding);
+}
+
+.footer-wrapper {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 3rem;
+}
+
+.footer-logo {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-primary);
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.footer-desc {
+  font-size: 0.88rem;
+  color: var(--color-ink-secondary);
+  max-width: 340px;
+  margin-bottom: 1rem;
+}
+
+.footer-subtext {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-ink-muted);
+}
+
+.footer-heading {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent-terracotta);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.stats-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.stat-name {
+  color: var(--color-ink-muted);
+}
+
+.stat-val {
+  color: var(--color-ink-primary);
+  font-weight: 700;
+}
+
+.tech-spec {
+  font-size: 0.84rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+}
+
+.back-to-top-btn {
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border-dark);
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.back-to-top-btn:hover {
+  background: var(--color-ink-primary);
+  color: var(--color-paper-surface);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   9. Accessible Lightbox Dialog Styles
+   ========================================================================== */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition-smooth), visibility var(--transition-smooth);
+}
+
+.lightbox-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Semi-transparent darkroom backdrop */
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-darkroom-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Lightbox Modal Window */
+.lightbox-modal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1180px;
+  max-height: 94vh;
+  background: var(--color-darkroom-surface);
+  border: 1px solid var(--color-darkroom-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.96) translateY(12px);
+  transition: transform var(--transition-smooth);
+}
+
+.lightbox-overlay.active .lightbox-modal {
+  transform: scale(1) translateY(0);
+}
+
+/* Lightbox Topbar */
+.lightbox-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.4rem;
+  border-bottom: 1px solid var(--color-darkroom-border);
+  background-color: rgba(28, 25, 23, 0.95);
+  font-family: var(--font-mono);
+}
+
+.lightbox-index-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.plate-indicator-label {
+  color: var(--color-darkroom-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.plate-index {
+  color: var(--color-darkroom-ink);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.plate-sep {
+  color: var(--color-accent-terracotta);
+}
+
+.plate-category-pill {
+  background: rgba(194, 77, 44, 0.2);
+  color: #E87254;
+  border: 1px solid rgba(194, 77, 44, 0.4);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lightbox-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.esc-hint {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--color-darkroom-muted);
+}
+
+.lightbox-close-btn {
+  background: transparent;
+  border: 1px solid var(--color-darkroom-border);
+  color: var(--color-darkroom-ink);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all var(--transition-fast);
+}
+
+.lightbox-close-btn:hover {
+  background: var(--color-accent-terracotta);
+  border-color: var(--color-accent-terracotta);
+  color: #FFFFFF;
+}
+
+/* Lightbox Stage (Image & Nav Buttons) */
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  min-height: 380px;
+  background-color: #12100E;
+  overflow: hidden;
+}
+
+/* Nav Previous / Next Buttons */
+.lightbox-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 48px;
+  height: 64px;
+  background: rgba(36, 33, 30, 0.85);
+  border: 1px solid var(--color-darkroom-border);
+  color: var(--color-darkroom-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox-nav-btn:hover {
+  background: var(--color-accent-terracotta);
+  border-color: var(--color-accent-terracotta);
+  color: #FFFFFF;
+  width: 54px;
+}
+
+.lightbox-nav-btn.prev-btn {
+  left: 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.lightbox-nav-btn.next-btn {
+  right: 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.nav-hint {
+  display: none;
+}
+
+/* Framed Figure */
+.lightbox-figure-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.image-frame-mat {
+  position: relative;
+  background: #000000;
+  border: 4px solid #1C1917;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  max-height: 58vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.image-frame-mat.transitioning {
+  opacity: 0.3;
+  transform: scale(0.98);
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+}
+
+/* Spinner during image load */
+.lightbox-loading-spinner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--color-accent-terracotta);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: none;
+}
+
+.lightbox-loading-spinner.visible {
+  display: block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Bottom Infobar */
+.lightbox-infobar {
+  padding: 1.25rem 1.75rem;
+  background: var(--color-darkroom-surface);
+  border-top: 1px solid var(--color-darkroom-border);
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.lightbox-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  color: var(--color-darkroom-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.45rem;
+}
+
+.lightbox-note {
+  font-size: 0.9rem;
+  color: var(--color-darkroom-muted);
+  line-height: 1.55;
+}
+
+.infobar-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  background: rgba(18, 16, 15, 0.5);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-darkroom-border);
+}
+
+.spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.spec-label {
+  color: var(--color-darkroom-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+}
+
+.spec-value {
+  color: var(--color-darkroom-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spec-value.mono {
+  font-size: 0.7rem;
+}
+
+/* Keyboard Hints Footer */
+.lightbox-keyboard-hints {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1rem;
+  background: #141210;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-darkroom-muted);
+}
+
+.lightbox-keyboard-hints kbd {
+  background: var(--color-darkroom-surface);
+  border: 1px solid var(--color-darkroom-border);
+  color: var(--color-darkroom-ink);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+  margin-right: 0.25rem;
+}
+
+/* ==========================================================================
+   10. Responsive Breakpoints
+   ========================================================================== */
+
+/* Tablet (max-width: 1024px) */
+@media (max-width: 1024px) {
+  .masthead-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 1.75rem;
+  }
+
+  .masthead-meta-left {
+    align-items: center;
+    text-align: center;
+  }
+
+  .masthead-meta-right {
+    justify-content: center;
+  }
+
+  .curator-card {
+    max-width: 320px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .gallery-card.aspect-tall,
+  .gallery-card.aspect-wide,
+  .gallery-card.aspect-landscape,
+  .gallery-card.aspect-square,
+  .gallery-card.aspect-portrait {
+    grid-column: span 3;
+  }
+
+  .gallery-card.aspect-wide {
+    grid-column: span 6;
+  }
+
+  .manifesto-inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .footer-wrapper {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tech-col {
+    grid-column: span 2;
+  }
+
+  .lightbox-infobar {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+/* Mobile Devices (max-width: 640px) */
+@media (max-width: 640px) {
+  :root {
+    --content-padding: 1.15rem;
+  }
+
+  .classification-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .strip-item.strip-center {
+    display: none;
+  }
+
+  .controls-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .filter-nav {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-btn {
+    white-space: nowrap;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .gallery-card.aspect-tall,
+  .gallery-card.aspect-wide,
+  .gallery-card.aspect-landscape,
+  .gallery-card.aspect-square,
+  .gallery-card.aspect-portrait {
+    grid-column: span 1;
+  }
+
+  .footer-wrapper {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .tech-col {
+    grid-column: span 1;
+  }
+
+  /* Lightbox Mobile Adjustments */
+  .lightbox-overlay {
+    padding: 0.5rem;
+  }
+
+  .lightbox-stage {
+    min-height: 260px;
+    padding: 0.75rem;
+  }
+
+  .lightbox-nav-btn {
+    width: 38px;
+    height: 48px;
+  }
+
+  .lightbox-nav-btn.prev-btn {
+    left: 0.5rem;
+  }
+
+  .lightbox-nav-btn.next-btn {
+    right: 0.5rem;
+  }
+
+  .image-frame-mat {
+    max-height: 45vh;
+  }
+
+  .lightbox-img {
+    max-height: 45vh;
+  }
+
+  .infobar-specs {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .lightbox-keyboard-hints {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Accessibility Preferences (Reduced Motion)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
